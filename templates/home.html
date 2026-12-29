@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "macros.html" import status %}
+{% block content %}
+<h1>Where did your food come from?</h1>
+<p class="lead">Enter the product id from the packet to see every step from the farm to the shop.</p>
+<form class="search" action="{{ url_for('search') }}">
+  <input name="id" aria-label="Product id" placeholder="e.g. MILK-1001" required>
+  <button>Trace product</button>
+</form>
+<h2>Products on the chain</h2>
+<div class="scroll"><table>
+<thead><tr><th>Product</th><th>Id</th><th>Held by</th><th>Status</th><th>Safety</th></tr></thead>
+<tbody>
+{% for p in products %}{% set v = verdict(p) %}
+<tr><td><a href="{{ url_for('trace', product_id=p.id) }}">{{ p.name }}</a></td><td>{{ p.id }}</td>
+<td>{{ name_of(p.custodian) }}</td><td>{{ status(p) }}</td><td class="{{ v[0] }}-text">{{ v[1] }}</td></tr>
+{% else %}<tr><td colspan="5">No products yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

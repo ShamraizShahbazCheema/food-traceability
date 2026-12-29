@@ -1,0 +1,26 @@
+{% macro status(p) %}<span class="tag {{ {'Recalled':'bad','Quarantined':'bad','In transit':'warn','Sold':'good'}.get(p.status, '') }}">{{ p.status }}</span>{% endmacro %}
+
+{% macro field(f, receivers=[]) %}
+<label>{{ f[1] }}
+{% if f[2] == 'receiver' %}
+<select name="to" required>{% for a, x in receivers %}<option value="{{ a }}">{{ x.name }} ({{ x.role }})</option>{% endfor %}</select>
+{% elif f[2] == 'result' %}
+<select name="result"><option value="PASS">Pass</option><option value="FAIL">Fail</option></select>
+{% else %}
+<input name="{{ f[0] }}" type="{{ f[2] }}" {% if f[2] == 'number' %}step="any"{% endif %} placeholder="{{ f[3] }}" {% if 'optional' not in f[1] %}required{% endif %}>
+{% endif %}
+</label>
+{% endmacro %}
+
+{% macro transaction(t) %}
+<section class="card">
+  <h3>{{ t.type.replace('_', ' ').capitalize() }}</h3>
+  <dl>
+    <dt>Signed by</dt><dd>{{ name_of(t.sender) }}</dd>
+    <dt>Time</dt><dd>{{ t.timestamp|when }}</dd>
+    {% for k, v in t.payload.items() if v != '' %}<dt>{{ k.replace('_', ' ').capitalize() }}</dt><dd>{{ name_of(v) if k == 'to' else v }}</dd>{% endfor %}
+    <dt>Transaction id</dt><dd class="hash">{{ t.tx_id }}</dd>
+    <dt>Signature</dt><dd class="hash">{{ t.signature }}</dd>
+  </dl>
+</section>
+{% endmacro %}

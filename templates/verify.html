@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Verify the chain{% endblock %}
+{% block content %}
+<h1>Verify the chain</h1>
+<p class="lead">Every hash, signature, Proof of Work and contract rule is checked again from block 0.</p>
+<div class="row">
+<a class="button" href="{{ url_for('verify') }}">Check saved chain</a>
+<a class="button plain" href="{{ url_for('verify', test='edit') }}">Test: edit a record</a>
+<a class="button plain" href="{{ url_for('verify', test='remine') }}">Test: edit and mine again</a>
+</div>
+{% if test %}<p>On a temporary copy, the origin in block {{ changed.index }} was changed to “Fake Farm”{% if test == 'remine' %} and that block was mined again{% endif %}. Your real chain was not touched.</p>{% endif %}
+<div class="verdict {{ 'bad' if problems else 'good' }}"><strong>{{ 'Tampering detected' if problems else 'Chain is valid' }}</strong>
+<span>{{ problems|length ~ ' of ' ~ blocks|length ~ ' blocks failed.' if problems and blocks else ('The chain file is damaged.' if problems else blocks|length ~ ' blocks passed every check.') }}</span></div>
+{% if problems and not blocks %}<p>{{ problems[0][0] }}</p>{% endif %}
+<ol class="chain">
+{% for b in blocks %}
+<li class="{{ 'bad' if loop.index0 in problems else '' }}"><b>Block {{ b.index }}</b> <span class="{{ 'bad' if loop.index0 in problems else 'good' }}-text">{{ 'Failed' if loop.index0 in problems else 'Valid' }}</span>
+{% if loop.index0 in problems %}<ul>{% for m in problems[loop.index0] %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+<p class="hash muted">{{ b.hash }}</p></li>
+{% endfor %}
+</ol>
+{% endblock %}

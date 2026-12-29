@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% from "macros.html" import status %}
+{% block title %}{{ p.name }} · {{ p.id }}{% endblock %}
+{% block content %}
+<h1>{{ p.name }}</h1>
+<p class="lead">{{ p.id }} · {{ status(p) }}</p>
+<div class="verdict {{ verdict[0] }}"><strong>{{ verdict[1] }}</strong><span>{{ verdict[2] }}</span></div>
+<div class="split">
+  <section class="card">
+    <dl>
+      <dt>Category</dt><dd>{{ p.category }}</dd>
+      <dt>Quantity</dt><dd>{{ p.quantity }} {{ p.unit }}</dd>
+      <dt>Origin</dt><dd>{{ p.origin }}</dd>
+      <dt>Producer</dt><dd>{{ name_of(p.producer) }}</dd>
+      <dt>Held by</dt><dd>{{ name_of(p.custodian) }}</dd>
+      <dt>Harvested</dt><dd>{{ p.harvest_date }}</dd>
+      <dt>Expires</dt><dd>{{ p.expiry_date }}</dd>
+      <dt>Keep below</dt><dd>{{ p.max_temp_c }} °C</dd>
+    </dl>
+  </section>
+  <figure class="qr"><img src="{{ url_for('qr_code', product_id=p.id) }}" alt="QR code for this page"><figcaption>Scan to open this page</figcaption></figure>
+</div>
+<h2>Journey</h2>
+<ol class="journey">
+{% for e in p.history %}
+<li class="{{ 'bad' if e.type == 'RECALL' or 'failed' in e.title else '' }}">
+  <h3>{{ e.title }}</h3>
+  <p class="muted">{{ name_of(e.by) }} · {{ e.timestamp|when }}</p>
+  <dl>{% for k, v in e.details.items() %}<dt>{{ k }}</dt><dd {% if 'above the' in v %}class="bad-text"{% endif %}>{{ v }}</dd>{% endfor %}</dl>
+  <p class="muted">{% if e.tx_id in block_of %}<a href="{{ url_for('block', index=block_of[e.tx_id]) }}">Block {{ block_of[e.tx_id] }}</a>{% else %}Waiting to be mined{% endif %}</p>
+</li>
+{% endfor %}
+</ol>
+{% endblock %}

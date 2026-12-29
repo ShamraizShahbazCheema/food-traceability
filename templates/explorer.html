@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "macros.html" import transaction with context %}
+{% block title %}Blocks{% endblock %}
+{% block content %}
+<h1>Blocks</h1>
+<p class="lead">{{ blocks_total }} blocks. Each one stores the hash of the block before it.</p>
+<div class="row">
+{% if g.wallet and waiting %}<form method="post" action="{{ url_for('mine') }}"><button>Mine {{ waiting }} waiting transaction(s)</button></form>{% endif %}
+<form method="post" action="{{ url_for('sync_now') }}"><button class="plain">Sync with peers</button></form>
+</div>
+{% if pending %}<h2>Waiting to be mined</h2>{% for t in pending %}{{ transaction(t) }}{% endfor %}<h2>Mined blocks</h2>{% endif %}
+<ol class="chain">
+{% for b in blocks %}
+<li><a href="{{ url_for('block', index=b.index) }}"><b>Block {{ b.index }}</b></a>
+<span class="muted">{{ b.timestamp|when }} · {{ b.transactions|length }} transaction(s) · mined by {{ name_of(b.miner) }}</span>
+<dl><dt>Hash</dt><dd class="hash">{{ b.hash }}</dd><dt>Previous</dt><dd class="hash">{{ b.previous_hash }}</dd></dl></li>
+{% endfor %}
+</ol>
+{% endblock %}

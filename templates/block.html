@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "macros.html" import transaction with context %}
+{% block title %}Block {{ b.index }}{% endblock %}
+{% block content %}
+<h1>Block {{ b.index }}</h1>
+<div class="row">{% if b.index %}<a href="{{ url_for('block', index=b.index-1) }}">Previous block</a>{% endif %}
+{% if b.index + 1 < blocks_total %}<a href="{{ url_for('block', index=b.index+1) }}">Next block</a>{% endif %}</div>
+<section class="card"><dl>
+<dt>Hash</dt><dd class="hash">{{ b.hash }}</dd>
+<dt>Previous hash</dt><dd class="hash">{{ b.previous_hash }}</dd>
+<dt>Merkle root</dt><dd class="hash">{{ b.merkle }}</dd>
+<dt>Nonce</dt><dd>{{ b.nonce }}</dd>
+<dt>Time</dt><dd>{{ b.timestamp|when }}</dd>
+<dt>Mined by</dt><dd>{{ name_of(b.miner) }}</dd></dl></section>
+<h2>Transactions</h2>
+{% for t in b.transactions %}{{ transaction(t) }}{% endfor %}
+{% endblock %}

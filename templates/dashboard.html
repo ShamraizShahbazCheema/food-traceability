@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% from "macros.html" import status, field %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>{{ g.me.name if g.me else g.username }}</h1>
+<p class="lead">{% if g.me %}{{ g.me.role }}, {{ g.me.location }}{% else %}This account is not registered on the chain yet.{% endif %}</p>
+<p class="hash muted">{{ g.wallet.address }}</p>
+{% if waiting %}
+<form method="post" action="{{ url_for('mine') }}" class="notice"><span>{{ waiting }} transaction(s) waiting to be mined.</span><button>Mine block</button></form>
+{% endif %}
+{% if can_create %}
+<details class="card"><summary>{{ forms.CREATE_PRODUCT[0] }}</summary>
+<form method="post" action="{{ url_for('send', action='CREATE_PRODUCT') }}" class="grid">
+{% for f in forms.CREATE_PRODUCT[1] %}{{ field(f) }}{% endfor %}
+<button>Register product</button></form></details>
+{% endif %}
+<h2>Products you can act on</h2>
+{% for p, actions in items %}
+<section class="card">
+  <h3><a href="{{ url_for('trace', product_id=p.id) }}">{{ p.name }}</a> <small>{{ p.id }}</small> {{ status(p) }}</h3>
+  <p class="muted">{% if p.next_custodian %}On the way to {{ name_of(p.next_custodian) }}{% else %}Held by {{ name_of(p.custodian) }}{% endif %}</p>
+  {% for a in actions %}
+  <details><summary>{{ forms[a][0] }}</summary>
+  <form method="post" action="{{ url_for('send', action=a) }}" class="grid">
+    <input type="hidden" name="product_id" value="{{ p.id }}">
+    {% for f in forms[a][1] %}{{ field(f, receivers) }}{% endfor %}
+    <button {% if a == 'RECALL' %}class="danger"{% endif %}>{{ forms[a][0] }}</button>
+  </form></details>
+  {% endfor %}
+</section>
+{% else %}<p>Nothing needs your action right now.</p>{% endfor %}
+{% endblock %}

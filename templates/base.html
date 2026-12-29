@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Food Traceability{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ url_for('home') }}">Food Traceability</a>
+  <nav>
+    <a href="{{ url_for('home') }}">Products</a>
+    <a href="{{ url_for('explorer') }}">Blocks</a>
+    <a href="{{ url_for('verify') }}">Verify</a>
+    <a href="{{ url_for('participants') }}">Participants</a>
+    {% if g.wallet %}
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <form method="post" action="{{ url_for('logout') }}"><button class="link">Log out</button></form>
+    {% else %}<a href="{{ url_for('login') }}">Log in</a>{% endif %}
+  </nav>
+</header>
+<main>
+{% for level, message in get_flashed_messages(with_categories=true) %}
+<p class="flash {{ level }}" role="status">{{ message }}</p>
+{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>
